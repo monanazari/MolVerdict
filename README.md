@@ -83,6 +83,12 @@ python -m molverdict.validation aq.csv reports/validation
 ```
 
 
+## Scientific CI and delivery
+
+[How the workflow works](docs/scientific-ci.md) · [GitHub Actions runs](https://github.com/monanazari/MolVerdict/actions/workflows/test.yml)
+
+Each run verifies the input digest, replays four AqSolDB studies and tests whether a one-percentage-point change in G4 coverage is detected. Successful runs deliver a smoke-tested wheel, source archive and checksums. Download the scientific evidence separately for provenance and aggregate results.
+
 ## Engineering and validation
 
 - [Data quality](molverdict/audit.py) and [chemical identity](molverdict/chemistry.py) preserve original record numbers for review.
