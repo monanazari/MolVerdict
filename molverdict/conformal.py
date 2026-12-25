@@ -61,7 +61,8 @@ def selective(error, scale):
     out = []
     for pct in [25, 50, 75, 100]:
         cut = np.sort(scale)[ceil(len(scale) * pct / 100) - 1]
-        keep = scale <= cut
+        # Treat solver roundoff at the threshold as a tie on all platforms.
+        keep = scale <= cut + 1e-12
         out.append(
             dict(target=pct, retained=float(keep.mean()), mae=float(error[keep].mean()))
         )

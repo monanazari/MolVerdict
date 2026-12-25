@@ -18,3 +18,12 @@ class RegressionGate(unittest.TestCase):
                 compare({"n": 1}, bad)
         with self.assertRaises(Drift):
             compare([1, 2], [1])
+
+    def test_numeric_ties(self):
+        from molverdict.conformal import selective
+        import numpy as np
+
+        scores = np.array([1.0, 2.0, 2.0 + 2e-15, 2.0 + 1e-9])
+        row = selective(np.arange(4.0), scores)[1]
+        self.assertEqual(row["retained"], 0.75)
+        self.assertEqual(row["mae"], 1.0)
