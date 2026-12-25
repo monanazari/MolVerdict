@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "molverdict"
+version = "0.1.0"
+description = "Read-only forensic checks for aqueous solubility CSV files"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[project.scripts]
+molverdict = "molverdict.__main__:main"
+
+[tool.setuptools]
+packages = ["molverdict"]

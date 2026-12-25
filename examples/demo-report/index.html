@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MolVerdict | Data forensics</title>
+<style>
+body{margin:5% auto;padding:0 5%;max-width:920px;font:16px/1.6 system-ui;color:#172e43}
+header{background:#11354b;color:white;padding:28px;border-radius:14px}
+b{color:#79e0ca;letter-spacing:2px}h1{margin:6px 0}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;
+border-bottom:1px solid #d5e0e5;overflow-wrap:anywhere}th{background:#edf6f6}
+small{overflow-wrap:anywhere}h2{margin-top:32px;color:#10695e}
+</style><header><b>MOLVERDICT / 0.1.0</b><h1>Data forensics</h1>
+7 records · 4 distinct keys ·
+4 rows with key and finite LogS</header>
+<p>Review flags only. No records changed. Range and reported SD are distinct
+statistics, each flagged above 0.5 LogS. Record 1 follows the header.</p>
+<h2>Checks</h2><table><tr><th>Finding</th><th>Events</th></tr><tr><td>single_observation</td><td>4</td></tr><tr><td>exact_duplicate</td><td>1</td></tr><tr><td>high_reported_sd</td><td>1</td></tr><tr><td>missing_logs</td><td>1</td></tr><tr><td>invalid_logs</td><td>1</td></tr><tr><td>missing_repeat_sd</td><td>1</td></tr><tr><td>missing_identity</td><td>1</td></tr><tr><td>sd_count_mismatch</td><td>1</td></tr><tr><td>repeated_identity</td><td>1</td></tr><tr><td>large_logs_range</td><td>1</td></tr></table>
+<h2>Schema</h2><table><tr><th>Role</th><th>Column</th></tr><tr><td>identity</td><td>SMILES</td></tr><tr><td>target</td><td>Solubility</td></tr><tr><td>sd</td><td>SD</td></tr><tr><td>count</td><td>Occurrences</td></tr><tr><td>source</td><td>Source</td></tr></table>
+<h2>Completeness</h2><table><tr><th>Column</th><th>Blank cells</th></tr><tr><td>ID</td><td>0</td></tr><tr><td>SMILES</td><td>1</td></tr><tr><td>Solubility</td><td>1</td></tr><tr><td>Occurrences</td><td>0</td></tr><tr><td>SD</td><td>4</td></tr><tr><td>Source</td><td>0</td></tr></table>
+<h2>Sources</h2><table><tr><th>Source</th><th>Rows</th></tr><tr><td>A</td><td>4</td></tr><tr><td>B</td><td>3</td></tr></table>
+<h2>Review queue</h2><table><tr><th>Finding</th><th>CSV records</th><th>Evidence</th></tr><tr><td>single_observation</td><td>1</td><td></td></tr><tr><td>exact_duplicate</td><td>1, 2</td><td></td></tr><tr><td>single_observation</td><td>2</td><td></td></tr><tr><td>high_reported_sd</td><td>3</td><td>SD=0.65</td></tr><tr><td>missing_logs</td><td>4</td><td></td></tr><tr><td>single_observation</td><td>4</td><td></td></tr><tr><td>invalid_logs</td><td>5</td><td></td></tr><tr><td>missing_repeat_sd</td><td>5</td><td></td></tr><tr><td>missing_identity</td><td>6</td><td></td></tr><tr><td>single_observation</td><td>6</td><td></td></tr><tr><td>sd_count_mismatch</td><td>6</td><td></td></tr><tr><td>repeated_identity</td><td>1, 3</td><td></td></tr><tr><td>large_logs_range</td><td>1, 3</td><td>range=0.9</td></tr></table>
+<p><small>Input SHA-256 · 1996d182571684ba07c55b4142248f0cdbfe1fd0ce5c774aac48bb9556bf86ea</small></p></html>
