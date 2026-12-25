@@ -1,0 +1,18 @@
+<section id="bench">
+<div class="row" style="margin-top:0"><div><div id="tagBench" style="color:#67e2c7;letter-spacing:2px">05 / BENCHMARK STABILITY</div>
+<h2>How often does the winner change?</h2></div><div class="tools">
+<select aria-label="Holdout protocol" id="protocol"><option value="scaffold">Scaffold holdout</option><option value="random">Random holdout</option></select>
+<select aria-label="Error metric" id="metric"><option value="rmse">RMSE</option><option value="mae">MAE</option></select>
+<button id="homeBench">Reset</button><button id="saveBench">Benchmark JSON</button></div></div>
+<div class="grid"><div>
+<div id="barsBench" style="display:flex;gap:18px;flex-wrap:wrap"></div>
+<div id="stageBench" style="height:350px;position:relative;touch-action:none;overflow:hidden;cursor:grab;background:radial-gradient(#192d46,#101b2c)"></div>
+<small>Drag to rotate · Click a sphere to inspect · X seed / Y test error / Z model · Each line follows one seed.</small>
+<div id="pickBench" style="padding:10px;background:#091425;margin-top:8px"></div></div>
+<div><div id="rateBench" style="font-size:36px;font-weight:600;color:#72e6ce"></div><div id="ranksBench"></div>
+<div id="summaryBench"></div><p id="sizesBench"></p>
+<small>Lower error wins. Rank correlations average all pairs of runs. Test sets overlap, so pair counts are descriptive.</small>
+<h2 style="margin-top:16px">Paired MAE · fixed random split 0</h2><p id="testBench"></p>
+</div></div>
+<details><summary>Design, exclusions and all trials</summary><p id="methodsBench"></p><div id="runsBench"></div></details>
+</section>

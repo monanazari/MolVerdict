@@ -65,6 +65,7 @@ async function ingest(bytes,title){
  if(gs.length>20)throw Error('Use at most 20 quality groups.');
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
  model=project(data,keys);rows=data;groups=gs;hash=digest;nameOf=title;excluded=parsed.data.length-data.length;
+ if($('bench'))$('bench').hidden=hash!==benchmarkData.sha256;
  const ys=data.map(r=>r.LogS).sort((a,b)=>a-b);limits=[ys[0],ys.at(-1)];if(limits[0]===limits[1])limits[1]++;
  $('error').textContent='';$('name').textContent=title+'  /  Solubility analysis';
  $('meta').textContent=parsed.data.length.toLocaleString('en-US')+' source rows  ·  '+excluded+' excluded  ·  '+model.keys.length+' standardized descriptors  ·  Local analysis';
@@ -84,7 +85,8 @@ $('filter').onchange=refresh;$('bins').oninput=histogram;
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)await ingest(await f.arrayBuffer(),f.name);e.target.value=''};
 $('exportData').onclick=()=>{
  const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.4.0',nameOf,hash,excluded,filter:$('filter').selectedOptions[0].text,summary,comparison,model,correlationColumns:['LogS',...model.keys],cor,selected},null,2)],{type:'application/json'}));
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.5.0',nameOf,hash,excluded,filter:$('filter').selectedOptions[0].text,summary,comparison,model,correlationColumns:['LogS',...model.keys],cor,selected},null,2)],{type:'application/json'}));
  link.download='MolVerdict-research.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
+
 

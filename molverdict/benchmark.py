@@ -6,6 +6,7 @@ from pathlib import Path
 import argparse
 import json
 from .reliability import paired, stability
+from .dashboard import dashboard
 
 import numpy as np
 from rdkit import Chem, rdBase
@@ -86,3 +87,5 @@ if __name__ == "__main__":
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out/"benchmark.json").open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
+    with (args.out/"dashboard.html").open("x", encoding="utf-8") as file:
+        file.write(dashboard(raw, report))
