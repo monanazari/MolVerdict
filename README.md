@@ -46,6 +46,17 @@ Open `reports/stability/dashboard.html` in a WebGL browser. Select a metric and 
 
 The dashboard embeds the input CSV. Review data permissions before sharing generated reports. The PCA view describes the complete dataset. The benchmark separately fits preprocessing on each training partition.
 
+## Statistical validation
+
+![Three.js matched-size sensitivity and paired bootstrap intervals](docs/validation.png)
+
+On the same scaffold splits, matching the test count to 800 rows changed RMSE winner disagreement from 64.60% to 62.35% on average. In scaffold split 0, resampling whole groups produced an interval about 9.6 times as wide as resampling individual rows. One group dominated this split. See [methods and limitations](docs/methods.md#051--statistical-validation) and [full results](results/aqsoldb-v051.json).
+
+```sh
+python -m molverdict.validation aq.csv reports/validation
+```
+
+
 ## Engineering and validation
 
 - [Data quality](molverdict/audit.py) and [chemical identity](molverdict/chemistry.py) preserve original record numbers for review.
