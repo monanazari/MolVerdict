@@ -1,0 +1,20 @@
+<section id="subgroup" style="margin-top:16px">
+<div class="row" style="margin-top:0"><div><small style="letter-spacing:2px;color:#75e0cc">06.1 / SUBGROUP RELIABILITY</small><h2 style="font-size:23px;margin-top:6px">Does G4 undercoverage persist?</h2></div>
+<div class="tools"><select id="sgSplit" aria-label="Cross-fitting design"><option value="random">Random</option><option value="scaffold">Scaffold</option></select>
+<select id="sgMethod" aria-label="Cross-fitting method"><option value="scaled">Leverage scaled</option><option value="constant">Constant width</option></select>
+<select id="sgTarget" aria-label="Coverage target"><option>80</option><option selected>90</option><option>95</option></select>
+<button id="sgSave">Study JSON</button></div></div>
+<div class="grid"><div>
+<div class="tools"><span style="color:#ffb071">● G4</span><span style="color:#65dfce">● Other groups</span><select id="sgSeed" aria-label="Repeat"></select><button id="sgReset">Reset camera</button></div>
+<div id="sgStage" style="height:340px;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(#172e49,#101b2c)"></div>
+<small>Drag to rotate · Click a point · X repeat seed / Y empirical coverage / Z quality group · Plane = nominal target</small>
+<div id="sgPick" style="padding:10px;background:#091425;margin-top:10px"></div></div>
+<div><small>G4 / MEAN OUT-OF-FOLD COVERAGE</small><div id="sgRate" style="font-size:34px;color:#ffb071"></div><p id="sgRange"></p><div id="sgTable"></div>
+<p>Each record is tested once per repeat. The same records recur across 20 repeats. Ranges show minimum and maximum coverage, not confidence limits.</p></div></div>
+<h2>Which records drive the gap?</h2><p>Fixed diagnostic · scaled intervals at 90% · both designs · no refitting after omission</p>
+<div id="sgSensitivity"></div>
+<p>The empty Murcko string pools chemically diverse structures with no retained scaffold. Treating them as one cluster is a sensitivity assumption. Bootstrap ranges resample scaffold groups of record-level mean hits, holding fitted models fixed.</p>
+<details open><summary>Independent-case reference model · random seed 120 · scaled 90%</summary><div id="sgReference"></div>
+<small>Wilson 95% intervals · lower-tail binomial tests against 90% · Benjamini–Hochberg across five groups · unadjusted power at true coverage 77% and α 0.05. These diagnostics assume independent Bernoulli cases. The records come from the same dataset as the original finding.</small></details>
+<details><summary>Size-matched comparisons and omission checks</summary><div id="sgExtra"></div></details>
+</section>
