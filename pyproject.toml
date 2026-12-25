@@ -18,5 +18,3 @@ packages = ["molverdict"]
 
 [tool.setuptools.package-data]
 molverdict = ["*.js", "*.txt"]
-
-
