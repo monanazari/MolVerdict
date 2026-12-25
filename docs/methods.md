@@ -123,3 +123,21 @@ For a standardized row z and training design X, define ridge leverage h = zᵀ(X
 Score = width + 2 × distance outside interval / (1 − nominal coverage). Lower is better at a fixed target. Results average split metrics equally. Subgroups average only over splits containing them. Min–max ranges are descriptive. No independence is assumed between overlapping runs. Selective MAE retains low-scale rows first with all cutoff ties. This changes the evaluation population.
 
 Split conformal has marginal coverage under exchangeability of calibration and test scores conditional on the fitted procedure. It offers no automatic subgroup, per-molecule or scaffold-shift guarantee. G4 is small and defined partly through measurement variability. Its observed coverage gap does not establish a cause. The viewer shows seed zero and summary tables show split means. The viewer uses equal asinh scaling for error and radius. Other imported files hide precomputed panels.
+
+## 0.6.1 · Subgroup reliability
+
+[Protocol](https://github.com/monanazari/MolVerdict/issues/8) · [Results](../results/aqsoldb-v061.json)
+
+Run `python -m molverdict.subgroup aq.csv reports/subgroups` with the pinned AqSolDB snapshot in a fresh output directory. This also regenerates the previous benchmark and uncertainty panels. Local HTML embeds the original data. The subgroup JSON contains aggregates only.
+
+### Estimand
+
+For each seed 100–119, randomly partition rows or unique Murcko keys into five blocks. Rotate test and calibration blocks, fitting Ridge 1 on the remaining three. Standardize on the training block only. Each record contributes one test hit per repeat. Weight each record equally even when scaffold folds differ in size. The graph shows 20 repeats × 5 groups for the selected design, method and target. Width is mean interval length in LogS. Unlike v0.6, every row is tested once in each repeat.
+
+### Sensitivity
+
+For scaled 90% intervals, average hit indicators per record before resampling. Use 5,000 scaffold bootstrap draws and 5,000 size-matched samples of 183 other rows without replacement per sample (seed 610). The latter controls sample size alone. It does not match chemistry or measurement conditions. The bootstrap holds predictions fixed, ignores refitting variability, and treats the empty scaffold as one cluster. Report central percentile ranges as sensitivity diagnostics. Check the effect of removing the largest cluster from scoring without refitting. The additional leave-one-other-cluster-out range is exploratory.
+
+### Single-split diagnostic
+
+Use one random holdout (seed 120) for the scaled 90% analysis. Compute two-sided 95% Wilson bounds and lower-tail binomial probabilities under 0.90, then adjust the five probabilities with Benjamini–Hochberg. Report unadjusted power at true coverage 0.77 and alpha 0.05. These are idealized independent-case calculations. Shared calibration, structural dependence and prior selection of G4 limit inference. The adjustment does not cover every exploratory comparison. Reusing the same snapshot is not external replication. Group membership depends on observed measurements and is not a prospective predictor.

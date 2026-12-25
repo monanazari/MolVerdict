@@ -46,6 +46,19 @@ Open `reports/stability/dashboard.html` in a WebGL browser. Select a metric and 
 
 The dashboard embeds the input CSV. Review data permissions before sharing generated reports. The PCA view describes the complete dataset. The benchmark separately fits preprocessing on each training partition.
 
+## Subgroup reliability
+
+![Repeated cross-fitted coverage and group diagnostics](docs/subgroup.png)
+
+G4 fell below the 90% target in all 20 repeats under each split design. The shortfall was concentrated in 83 of 183 records with an empty Murcko scaffold. With these records omitted from scoring, coverage was 91.15% by row and 90.25% by scaffold. The empty key pools diverse structures. This observation does not identify a cause.
+
+```sh
+python -m molverdict.subgroup aq.csv reports/subgroups
+```
+
+[Study results](results/aqsoldb-v061.json) · [Protocol and limitations](docs/methods.md)
+
+
 ## Prediction intervals
 
 ![Seed-zero interval misses and coverage across 30 splits](docs/intervals.png)
