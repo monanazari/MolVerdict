@@ -21,4 +21,5 @@ def dashboard(raw, benchmark=None):
         extra = f"<script>const benchmarkData={content};\n{asset('bench.js')}</script>"
     label = "AqSolDB" if digest == "363a42a4e4ea8e6039758146d34efdd95cde2da81c665316cacc1869e0a805ed" else "Embedded CSV"
     data = base64.b64encode(raw).decode()
-    return page + f"<script>const payload='{data}', initial='{label}';\n{asset('pca.js')}\n{asset('workspace.js')}\n{asset('scatter.js')}</script>" + extra
+    return page + f"<script>const payload='{data}', initial='{label}';\n{asset('pca.js')}\n{asset('workspace.js')}\n</script>{extra}<script>{asset('scatter.js')}</script>"
+
