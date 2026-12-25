@@ -8,5 +8,6 @@
 | v0.4.0 | Offline PCA dashboard | Eight descriptors, 88.26% variance in three components |
 | v0.5.0 | Benchmark stability and paired inference | 240 evaluations across 60 holdouts |
 | v0.5.1 | Matched test sizes and cluster bootstrap | 3,000 subsamples and three paired intervals |
+| v0.6.0 | Split conformal prediction intervals | 60 splits, two methods and three coverage levels |
 
 The PCA analysis describes the full dataset. Its coordinates are unsuitable as training inputs for an independent holdout benchmark. Fit preprocessing within each training partition.
