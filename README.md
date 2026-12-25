@@ -1,90 +1,66 @@
-# MolVerdict · Data Forensics
+# MolVerdict
 
-A read-only audit of aqueous solubility tables. Follow each finding back to CSV records before deciding what to change. No training, imputation or automatic deletion.
+[![Tests](https://github.com/monanazari/MolVerdict/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/monanazari/MolVerdict/actions/workflows/test.yml)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![RDKit](https://img.shields.io/badge/Cheminformatics-RDKit-16675e)
 
-## Quick start
+**How often does the winning model change when you change the test set?** MolVerdict audits aqueous solubility data and compares regression baselines across repeated holdouts. An offline Three.js dashboard connects model rankings to individual trials.
 
-Install with Python 3.10+ using `python -m pip install .`. From the repository root:
+![Interactive benchmark showing the error for each model and split, with scaffold holdouts and RMSE selected](docs/benchmark.png)
+
+[Methods and data contract](docs/methods.md) · [Trial results](results/aqsoldb-v05.json) · [Release history](CHANGELOG.md)
+
+## Findings on AqSolDB
+
+The audit processed 9,982 records. Two failed RDKit sanitization, leaving 9,980 records for the benchmark. Each of 60 splits evaluated a training-mean baseline and three ridge penalties. All four models used the same test rows within each split.
+
+| Holdout unit | Error metric | Pairs with different winners | Mean Kendall τ-b |
+| --- | --- | ---: | ---: |
+| Row | MAE | 29 / 435 (6.7%) | 0.978 |
+| Row | RMSE | 219 / 435 (50.3%) | 0.762 |
+| Murcko scaffold | MAE | 176 / 435 (40.5%) | 0.865 |
+| Murcko scaffold | RMSE | 281 / 435 (64.6%) | 0.549 |
+
+Each row compares all pairs of 30 runs. The runs share observations. These percentages describe this experiment and cannot establish the probability of a future ranking change. Scaffold test sizes ranged from 850 to 5,692 records, so test size and chemical composition both varied.
+
+## Run a local audit
+
+From the repository root, use Python 3.10 or later in a virtual environment.
 
 ```sh
-python -m molverdict audit examples/demo.csv --out reports/demo
-python -m unittest discover -s tests -v
+python -m pip install .
+python -m molverdict audit examples/identity.csv --out reports/identity
 ```
 
-Open reports/demo/index.html or consume reports/demo/audit.json. Use a fresh output directory for each run. Optional installation with `python -m pip install .` adds the `molverdict` command.
+Open `reports/identity/index.html` to inspect canonical SMILES, duplicate identities, invalid structures and simulated 3D conformers. Use a fresh output directory for each run.
 
-## Data contract
+## Reproduce the benchmark
 
-Use a UTF-8 comma-separated table with a header. Verify that your target is already log10(mol/L). No unit conversion or chemistry normalization is performed.
+Download the [pinned AqSolDB snapshot](https://github.com/mcsorkun/AqSolDB/blob/8e02b548fd9a78778ff89a5aa9a460d1a289cc3a/results/data_curated.csv) as `aq.csv` in the repository root.
 
 ```sh
-python -m molverdict audit data/aqsoldb.csv --key SMILES --target Solubility --threshold 0.5 --out reports/first
-```
-
-- Identity priority is SMILES, InChIKey, InChI. SMILES is canonicalized with RDKit. Other keys use trimmed case-sensitive strings. Only InChIKey has a format check. Explicit --key and --target use exact header names. A blank key does not fall back to another identifier.
-- Automatic targets are LogS, Solubility or Y. Ambiguous headers require an explicit choice. Header matching ignores punctuation and case.
-- Optional SD, Occurrences and Source fields support aggregate review. Missing columns are reported as unavailable. Source counts describe rows, including copies. Source is never inferred from ID.
-- Blank means whitespace or empty. Nonfinite numeric targets are invalid. Malformed row widths are flagged and omitted from field checks. Record numbers start at 1 after the header.
-- Exact duplicates match all parsed fields before trimming. Keep the first for group comparisons. Repeated keys do not prove independent measurements. Distinct keys include rows with missing targets.
-- Each range is max minus min across finite values for a key. Reported SD comes from the input. Both checks use a strict greater-than threshold in LogS units. The shared 0.5 default is illustrative, not a validated cutoff. Do not equate SD with range or experimental error.
-- A single observation is informational. Missing SD does not imply zero variability. Review assay conditions before attributing disagreement to error. Counts are events, not unique rows or quality scores.
-
-## Worked example
-
-[Input](examples/demo.csv) · [HTML](examples/demo-report/index.html) · [JSON](examples/demo-report/audit.json)
-
-Synthetic values only. Record 2 copies record 1. Records 1 and 3 share CCO but differ by 0.9 LogS. Record 3 separately reports SD 0.65. Four rows have a usable key and finite target, including the copy. Thirteen events include informational flags.
-
-## Reproducibility
-
-The report records a SHA-256 digest of the original bytes, resolved columns, tool version and threshold. The audit runs locally in memory. Treat reports as potentially sensitive because they include source labels and record references. CI tests Python 3.10 and 3.13 on push and pull request. The demo is synthetic and has not been validated against a full AqSolDB release.
-
-Background: [AqSolDB dataset paper](https://www.nature.com/articles/s41597-019-0151-1).
-
-
-## v0.2 Chemical identity
-
-[Interactive offline demo](examples/identity-report/index.html) · [Synthetic input](examples/identity.csv)
-
-Run python -m molverdict audit examples/identity.csv --out reports/identity
-RDKit parses plain SMILES, sanitizes the graph and removes atom maps before isomeric canonicalization. Preserve isotopes, charges and specified stereo. No tautomer merging or salt stripping. Invalid structures are excluded from SMILES grouping. Explicit non-SMILES keys override grouping. Reports contain original SMILES.
-Three.js 0.160.1 (MIT) renders up to 12 successful single-fragment ETKDGv3 previews from the first 24 distinct graphs with a limit of 60 atoms before adding H. These are illustrative conformers. Requires WebGL. The demo-report folder preserves the v0.1 reference output.
-
-## 0.3 • Statistical quality and offline atlas
-
-Reproduce the audited snapshot from Sorkun et al., AqSolDB (2019), doi:10.1038/s41597-019-0151-1.
-Source https://github.com/mcsorkun/AqSolDB/blob/8e02b548fd9a78778ff89a5aa9a460d1a289cc3a/results/data_curated.csv
-SHA-256 363a42a4e4ea8e6039758146d34efdd95cde2da81c665316cacc1869e0a805ed
-
-~~~sh
-curl -L https://raw.githubusercontent.com/mcsorkun/AqSolDB/8e02b548fd9a78778ff89a5aa9a460d1a289cc3a/results/data_curated.csv -o aq.csv
-python -m molverdict audit aq.csv --out reports/aq
-~~~
-
-Open index.html for numerical summaries and atlas.html for the complete MolWt, LogS, MolLogP triples. Finite target rows include structure warnings and copies. Sample variance uses n−1. Quartiles use linear interpolation. Tukey fences use 1.5 IQR, modified Z uses 0.67448975 times deviation over raw MAD (skipped at zero MAD). Only count >1 and nonnegative finite SD contribute to repeat statistics. Correlations use pairwise complete values. The cloud uses robust nonlinear display scaling by default. Switch to linear to inspect ranges. Synthetic examples are historical fixtures.
-
-Reference run 9982 records, 2236 with repeat SD, 418 above 0.5, 82 Tukey flags and 10 modified Z flags. RDKit 2026.09.3 flagged records 4793 and 5044 during sanitization.
-
-## 0.4 • Offline research workspace
-
-Run the AqSolDB command above in a fresh output directory and open dashboard.html alongside the original audit. The dashboard embeds the full CSV, so only share it when permitted. User imports stay in browser memory. Three.js and Papa Parse 5.5.3 are bundled with licenses. Requires WebGL and Web Crypto. Print to PDF or export JSON (includes the selected record).
-
-One target (Solubility, LogS or Y) and at least three varying supported descriptors are required. The CLI also needs a chemical key and complete MolWt/MolLogP/target triples to offer visualization. Use UTF-8 input with exact AqSolDB header spelling. Limits: 4–100000 complete records, 20 groups. Missing target or descriptor cells exclude the row. Imported data do not trigger RDKit.
-
-Sample-standardized descriptors, Jacobi eigendecomposition, descending variance. Score signs are arbitrary. All group views share one basis. The optional asinh display transformation preserves raw scores. Gaussian violin densities use the larger of 1% of the plotted range and 1.06 × sample SD × n^(-1/5), normalized per group. No significance tests implied. Run node tests/pca.test.cjs for eigenpair checks.
-
-## 0.5 • Benchmark stability
-
-Run the following after downloading the pinned AqSolDB snapshot above. Use a fresh output folder.
-
-~~~sh
 python -m molverdict.benchmark aq.csv reports/stability
-~~~
+```
 
-Open dashboard.html or inspect benchmark.json. The HTML embeds the original CSV. Imported CSVs do not train models. The fixed panel is hidden on input hash mismatch.
+Open `reports/stability/dashboard.html` in a WebGL browser. Select a metric and holdout scheme, then click a point to inspect its seed, error and test size. Compare `benchmark.json` with the [reference output](results/aqsoldb-v05.json).
 
-- Exclude unparseable structures and nonfinite descriptors or targets. Use the same eight descriptors as the PCA workspace, without PCA. Center and scale features on training rows only. Compare the training mean with ridge penalties 1, 100 and 1000 under the sum-of-squares objective.
-- Seeds 0–29 each hold out one fifth of rows or one fifth of unique RDKit Murcko scaffolds rounded down. Empty scaffolds share one group. Test sizes vary markedly. Report unweighted averages across splits. Do not treat 435 overlapping seed pairs as independent observations.
-- Winner changes compare sets of lowest-error models. Tied winners each count a win. Kendall tau-b and Spearman use midranks and omit undefined correlations.
-- Fixed contrast on random seed 0 only: absolute error of Ridge 1 minus Ridge 1000. Resample paired test rows 5000 times for a percentile interval. Flip paired signs 5000 times under exchangeability for a two-sided test with plus-one correction. Cohen dz divides the mean difference by its sample SD. This conditions on fitted models and assumes independent test cases. Structural dependence can make the interval optimistic. No inference about all splits or model families.
-- Reproduction snapshot: RDKit 2026.09.3, NumPy 2.5.5. See results/aqsoldb-v05.json for all scores and input SHA-256. Benchmark JSON contains aggregate errors only.
+The dashboard embeds the input CSV. Review data permissions before sharing generated reports. The PCA view describes the complete dataset. The benchmark separately fits preprocessing on each training partition.
+
+## Engineering and validation
+
+- [Data quality](molverdict/audit.py) and [chemical identity](molverdict/chemistry.py) preserve original record numbers for review.
+- [Benchmark design](molverdict/benchmark.py) and [statistical analysis](molverdict/reliability.py) cover rank agreement, paired bootstrap intervals and a sign-flip test on a fixed holdout.
+- [PCA](molverdict/pca.js) and [Three.js visualization](molverdict/bench.js) run locally in the browser.
+
+Run the Python tests and JavaScript eigenpair checks with Node.js installed.
+
+```sh
+python -m unittest discover -s tests -v
+node tests/pca.test.cjs
+```
+
+## Data and acknowledgments
+
+Sorkun, Khetan and Ertl (2019). [AqSolDB, a curated reference set of aqueous solubility and 2D descriptors for a diverse set of compounds](https://www.nature.com/articles/s41597-019-0151-1). Scientific Data.
+
+Bundled browser libraries include [Three.js](molverdict/THREE-LICENSE.txt) and [Papa Parse](molverdict/PAPA-LICENSE.txt).
