@@ -1,0 +1,10 @@
+# Release history
+
+| Tag | Change | Verification |
+| --- | --- | --- |
+| v0.1.0 | Read-only CSV audit and HTML reports | Synthetic duplicates and invalid values |
+| v0.2.0 | Chemical identity and 3D previews | Equivalent SMILES and stereochemistry tests |
+| v0.3.0 | Robust statistics and distribution atlas | 9,982 AqSolDB rows, 418 of 2,236 repeat SDs above 0.5 |
+| v0.4.0 | Offline PCA dashboard | Eight descriptors, 88.26% variance in three components |
+
+The PCA analysis describes the full dataset. Its coordinates are unsuitable as training inputs for an independent holdout benchmark. Fit preprocessing within each training partition.
