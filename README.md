@@ -72,3 +72,19 @@ Run the AqSolDB command above in a fresh output directory and open dashboard.htm
 One target (Solubility, LogS or Y) and at least three varying supported descriptors are required. The CLI also needs a chemical key and complete MolWt/MolLogP/target triples to offer visualization. Use UTF-8 input with exact AqSolDB header spelling. Limits: 4–100000 complete records, 20 groups. Missing target or descriptor cells exclude the row. Imported data do not trigger RDKit.
 
 Sample-standardized descriptors, Jacobi eigendecomposition, descending variance. Score signs are arbitrary. All group views share one basis. The optional asinh display transformation preserves raw scores. Gaussian violin densities use the larger of 1% of the plotted range and 1.06 × sample SD × n^(-1/5), normalized per group. No significance tests implied. Run node tests/pca.test.cjs for eigenpair checks.
+
+## 0.5 • Benchmark stability
+
+Run the following after downloading the pinned AqSolDB snapshot above. Use a fresh output folder.
+
+~~~sh
+python -m molverdict.benchmark aq.csv reports/stability
+~~~
+
+Open dashboard.html or inspect benchmark.json. The HTML embeds the original CSV. Imported CSVs do not train models. The fixed panel is hidden on input hash mismatch.
+
+- Exclude unparseable structures and nonfinite descriptors or targets. Use the same eight descriptors as the PCA workspace, without PCA. Center and scale features on training rows only. Compare the training mean with ridge penalties 1, 100 and 1000 under the sum-of-squares objective.
+- Seeds 0–29 each hold out one fifth of rows or one fifth of unique RDKit Murcko scaffolds rounded down. Empty scaffolds share one group. Test sizes vary markedly. Report unweighted averages across splits. Do not treat 435 overlapping seed pairs as independent observations.
+- Winner changes compare sets of lowest-error models. Tied winners each count a win. Kendall tau-b and Spearman use midranks and omit undefined correlations.
+- Fixed contrast on random seed 0 only: absolute error of Ridge 1 minus Ridge 1000. Resample paired test rows 5000 times for a percentile interval. Flip paired signs 5000 times under exchangeability for a two-sided test with plus-one correction. Cohen dz divides the mean difference by its sample SD. This conditions on fitted models and assumes independent test cases. Structural dependence can make the interval optimistic. No inference about all splits or model families.
+- Reproduction snapshot: RDKit 2026.09.3, NumPy 2.5.5. See results/aqsoldb-v05.json for all scores and input SHA-256. Benchmark JSON contains aggregate errors only.
