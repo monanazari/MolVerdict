@@ -163,7 +163,7 @@ def audit(path, *, key=None, target=None, threshold=0.5):
             if span > threshold:
                 flag("large_logs_range", [i for i, _ in pairs], f"range={span:.6g}")
     return {
-        "version": "0.7.0",
+        "version": "0.8.0",
         "sha256": hashlib.sha256(raw).hexdigest(),
         "statistics": summarize(stats_rows, threshold),
         "chemistry": dict(

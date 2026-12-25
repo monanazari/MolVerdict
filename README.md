@@ -10,6 +10,10 @@
 
 [Methods and data contract](docs/methods.md) · [Trial results](results/aqsoldb-v05.json) · [Release history](CHANGELOG.md)
 
+## External validation
+
+Selecting the least novel quarter reduced error on ASAP and increased it on Biogen across all 30 partitions. [Explore the two-assay validation study](docs/external.md).
+
 ## Findings on AqSolDB
 
 The audit processed 9,982 records. Two failed RDKit sanitization, leaving 9,980 records for the benchmark. Each of 60 splits evaluated a training-mean baseline and three ridge penalties. All four models used the same test rows within each split.

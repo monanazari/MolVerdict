@@ -11,7 +11,7 @@ section{background:#101b2c;border:1px solid #233349;padding:18px;border-radius:1
 @media(max-width:900px){.grid{grid-template-columns:1fr}#cards{grid-template-columns:1fr 1fr}#plot{height:320px}}
 @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact;padding:0}.tools,button,.btn{display:none}section{break-inside:avoid}.grid{display:grid;break-inside:avoid}#cards+.grid+section{break-before:page}section{margin-bottom:10px;overflow:visible}table{font-size:9px}td,th{padding:2px}}
 </style>
-<header><strong>MolVerdict</strong><small>Research workspace / 0.7.0</small><div class=tools><button id=restore>Restore original</button><label class=btn>↑ Import CSV<input hidden type=file id=file accept=".csv"></label><button id=exportData>JSON</button><button class=primary onclick="window.print()">Print / PDF ↗</button></div></header>
+<header><strong>MolVerdict</strong><small>Research workspace / 0.8.0</small><div class=tools><button id=restore>Restore original</button><label class=btn>↑ Import CSV<input hidden type=file id=file accept=".csv"></label><button id=exportData>JSON</button><button class=primary onclick="window.print()">Print / PDF ↗</button></div></header>
 <div id=error role=alert></div>
 <div class=row><div><div id=tag>DATA QUALITY / EXPLORER</div><h1 id=name></h1><small id=meta></small></div><div class=tools>Group <select id=filter></select><button id=reset>Reset view</button></div></div>
 <div id=cards></div>
