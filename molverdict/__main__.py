@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .audit import audit
 from .report import render
+from .distribution import distribution
 
 
 def main():
@@ -21,6 +22,8 @@ def main():
                        threshold=args.threshold)
         outputs = {"audit.json": json.dumps(result, indent=2, allow_nan=False),
                    "index.html": render(result)}
+        if result["statistics"]["points"]:
+            outputs["atlas.html"] = distribution(result)
         args.out.mkdir(parents=True, exist_ok=True)
         if any((args.out / name).exists() for name in outputs):
             parser.error("Report exists. Choose a new --out directory.")

@@ -49,3 +49,18 @@ Background: [AqSolDB dataset paper](https://www.nature.com/articles/s41597-019-0
 Run python -m molverdict audit examples/identity.csv --out reports/identity
 RDKit parses plain SMILES, sanitizes the graph and removes atom maps before isomeric canonicalization. Preserve isotopes, charges and specified stereo. No tautomer merging or salt stripping. Invalid structures are excluded from SMILES grouping. Explicit non-SMILES keys override grouping. Reports contain original SMILES.
 Three.js 0.160.1 (MIT) renders up to 12 successful single-fragment ETKDGv3 previews from the first 24 distinct graphs with a limit of 60 atoms before adding H. These are illustrative conformers. Requires WebGL. The demo-report folder preserves the v0.1 reference output.
+
+## 0.3 • Statistical quality and offline atlas
+
+Reproduce the audited snapshot from Sorkun et al., AqSolDB (2019), doi:10.1038/s41597-019-0151-1.
+Source https://github.com/mcsorkun/AqSolDB/blob/8e02b548fd9a78778ff89a5aa9a460d1a289cc3a/results/data_curated.csv
+SHA-256 363a42a4e4ea8e6039758146d34efdd95cde2da81c665316cacc1869e0a805ed
+
+~~~sh
+curl -L https://raw.githubusercontent.com/mcsorkun/AqSolDB/8e02b548fd9a78778ff89a5aa9a460d1a289cc3a/results/data_curated.csv -o aq.csv
+python -m molverdict audit aq.csv --out reports/aq
+~~~
+
+Open index.html for numerical summaries and atlas.html for the complete MolWt, LogS, MolLogP triples. Finite target rows include structure warnings and copies. Sample variance uses n−1. Quartiles use linear interpolation. Tukey fences use 1.5 IQR, modified Z uses 0.67448975 times deviation over raw MAD (skipped at zero MAD). Only count >1 and nonnegative finite SD contribute to repeat statistics. Correlations use pairwise complete values. The cloud uses robust nonlinear display scaling by default. Switch to linear to inspect ranges. Synthetic examples are historical fixtures.
+
+Reference run 9982 records, 2236 with repeat SD, 418 above 0.5, 82 Tukey flags and 10 modified Z flags. RDKit 2026.09.3 flagged records 4793 and 5044 during sanitization.

@@ -33,6 +33,13 @@ def render(result):
         return f"<table><tr>{head}</tr>{body}</table>"
 
     r = result
+    stats = r["statistics"]
+    keys = ["n","mean","median","sd","variance","q1","q3","iqr","mad","minimum","maximum"]
+    series = {"LogS": stats["target"], **stats["groups"], "Repeat SD": stats["repeat_sd"]}
+    def fmt(x):
+        return "—" if x is None else round(x,4)
+    stats_table = table(["Series",*keys], [[name,*[fmt(d.get(k)) for k in keys]] for name,d in series.items()])
+    link = '<a href="atlas.html">Explore the interactive 3D distribution →</a>' if stats['points'] else ''
     chem = r["chemistry"]
     structures = [(x["record"], x["original"], x["canonical"] or "—", x["status"])
                   for x in chem["records"]]
@@ -51,7 +58,16 @@ small{{overflow-wrap:anywhere}}h2{{margin-top:32px;color:#10695e}}
 </style><header><b>MOLVERDICT / {r['version']}</b><h1>Data forensics</h1>
 {r['records']} records · {r['distinct_keys']} distinct keys ·
 {r['records_with_key_and_finite_logs']} rows with key and finite LogS</header>
+<h2>Statistical quality</h2>{link}
+<p>All finite LogS rows, including copies and structure warnings. {stats['excluded']} unavailable numeric targets among well-formed rows.
+{stats['singles']} single observations. Repeat SD exceeds {r['threshold_logS']} for {stats['high_repeat_sd']} of {stats['repeat_sd']['n']} eligible records.</p>
+<div style="overflow:auto;white-space:nowrap">{stats_table}</div>
+<p>Sample SD and variance · MAD is unscaled. Flags are review prompts only.</p>
+<details><summary>Tukey 1.5 × IQR · {len(stats['tukey_records'])} records</summary>{stats['tukey_records']}</details>
+<details><summary>Absolute modified Z above 3.5 · {len(stats['mad_records'])} records</summary>{stats['mad_records']} (skipped if MAD is zero)</details>
+{table(["LogS vs","Pairs","Covariance","Pearson r"],[(k,v["n"],fmt(v["covariance"]),fmt(v["pearson"])) for k,v in stats["predictors"].items()])}
 <h2>Chemical identity · RDKit {chem['rdkit']}</h2>
+
 {viewer(chem['previews'])}
 <p>{chem['unique']} distinct canonical structures · {len(chem['previews'])} previews</p>
 {table(["Record","Input","Canonical SMILES","Status"], structures) if structures else "No SMILES column. Structure checks unavailable."}
@@ -63,3 +79,4 @@ statistics, each flagged above {r['threshold_logS']} LogS. Record 1 follows the 
 <h2>Sources</h2>{table(["Source","Rows"],r["source_records"].items()) if r["source_records"] else "Unavailable"}
 <h2>Review queue</h2>{table(["Finding","CSV records","Evidence"],rows)}
 <p><small>Input SHA-256 · {r['sha256']}</small></p></html>"""
+

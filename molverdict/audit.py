@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from rdkit import rdBase
 from .chemistry import inspect_smiles, preview
+from .statistics import summarize
 
 
 def normalize(name):
@@ -40,6 +41,8 @@ def audit(path, *, key=None, target=None, threshold=0.5):
     identity = key or smiles or find("inchikey", "inchi")
     structures, models = {}, []
     checked = []
+    stats_rows = []
+    mass, lp, group = find("molwt"), find("mollogp"), find("group")
     candidates = [columns[c] for c in ("logs", "solubility", "y") if c in columns]
     if not target and len(candidates) != 1:
         raise ValueError("Specify one LogS column with --target")
@@ -106,6 +109,8 @@ def audit(path, *, key=None, target=None, threshold=0.5):
         if count and row[count] and (n is None or n < 1 or not n.is_integer()):
             flag("invalid_count", [i])
             n = None
+        stats_rows.append((i, value, number(row.get(mass,"")), number(row.get(lp,"")),
+                           row.get(group,"") or "Unknown", number(row.get(sd,"")), n))
         if n == 1:
             flag("single_observation", [i])
         if sd and row[sd]:
@@ -136,7 +141,8 @@ def audit(path, *, key=None, target=None, threshold=0.5):
             if span > threshold:
                 flag("large_logs_range", [i for i, _ in pairs], f"range={span:.6g}")
     return {
-        "version": "0.2.0", "sha256": hashlib.sha256(raw).hexdigest(),
+        "version": "0.3.0", "sha256": hashlib.sha256(raw).hexdigest(),
+        "statistics": summarize(stats_rows, threshold),
         "chemistry": dict(rdkit=rdBase.rdkitVersion, column=smiles, records=checked,
                           unique=len(structures), previews=models),
         "columns": dict(identity=identity, target=label, sd=sd, count=count, source=source),
