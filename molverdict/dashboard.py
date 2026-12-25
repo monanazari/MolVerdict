@@ -33,6 +33,9 @@ def dashboard(raw, benchmark=None, uncertainty=None):
         page = page.replace("</header>", "</header>" + asset("uncertainty.txt"))
         content = json.dumps(uncertainty, allow_nan=False).replace("<", r"\u003c")
         extra += f"<script>const uqData={content};\n{asset('uncertainty.js')}</script>"
+        if "subgroup" in uncertainty:
+            page = page.replace("</header>", "</header>" + asset("subgroup.txt"))
+            extra += f"<script>{asset('subgroup.js')}</script>"
     label = (
         "AqSolDB"
         if digest == "363a42a4e4ea8e6039758146d34efdd95cde2da81c665316cacc1869e0a805ed"
