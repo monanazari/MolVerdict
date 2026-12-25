@@ -1,4 +1,5 @@
 """Separate record duplication, identity overlap and measurement disagreement."""
+
 import csv
 import hashlib
 import io
@@ -6,7 +7,9 @@ import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+
 from rdkit import rdBase
+
 from .chemistry import inspect_smiles, preview
 from .statistics import summarize
 
@@ -50,7 +53,9 @@ def audit(path, *, key=None, target=None, threshold=0.5):
     if identity not in names or label not in names or identity == label:
         raise ValueError("Specify distinct existing --key and --target headers")
     sd = find("sd", "stddev")
-    count = find("occurrences", "occurences", "ocurrences", "occurrence", "nmeasurements")
+    count = find(
+        "occurrences", "occurences", "ocurrences", "occurrence", "nmeasurements"
+    )
     source = find("source", "dataset", "datasource")
     issues, groups, seen = [], defaultdict(list), {}
     missing, sources = Counter(), Counter()
@@ -78,7 +83,14 @@ def audit(path, *, key=None, target=None, threshold=0.5):
         if smiles:
             original = row[smiles]
             canonical, warning = inspect_smiles(original)
-            checked.append(dict(record=i, original=original, canonical=canonical, status=warning or "ok"))
+            checked.append(
+                dict(
+                    record=i,
+                    original=original,
+                    canonical=canonical,
+                    status=warning or "ok",
+                )
+            )
             if warning:
                 flag(warning, [i])
             if identity == smiles:
@@ -95,7 +107,8 @@ def audit(path, *, key=None, target=None, threshold=0.5):
             if not row[identity]:
                 flag("missing_identity", [i])
         elif normalize(identity) == "inchikey" and not re.fullmatch(
-                r"[A-Z]{14}-[A-Z]{10}-[A-Z]", k):
+            r"[A-Z]{14}-[A-Z]{10}-[A-Z]", k
+        ):
             flag("invalid_inchikey_format", [i])
             k = ""
         if value is None:
@@ -109,8 +122,17 @@ def audit(path, *, key=None, target=None, threshold=0.5):
         if count and row[count] and (n is None or n < 1 or not n.is_integer()):
             flag("invalid_count", [i])
             n = None
-        stats_rows.append((i, value, number(row.get(mass,"")), number(row.get(lp,"")),
-                           row.get(group,"") or "Unknown", number(row.get(sd,"")), n))
+        stats_rows.append(
+            (
+                i,
+                value,
+                number(row.get(mass, "")),
+                number(row.get(lp, "")),
+                row.get(group, "") or "Unknown",
+                number(row.get(sd, "")),
+                n,
+            )
+        )
         if n == 1:
             flag("single_observation", [i])
         if sd and row[sd]:
@@ -141,16 +163,25 @@ def audit(path, *, key=None, target=None, threshold=0.5):
             if span > threshold:
                 flag("large_logs_range", [i for i, _ in pairs], f"range={span:.6g}")
     return {
-        "version": "0.5.0", "sha256": hashlib.sha256(raw).hexdigest(),
+        "version": "0.5.0",
+        "sha256": hashlib.sha256(raw).hexdigest(),
         "statistics": summarize(stats_rows, threshold),
-        "chemistry": dict(rdkit=rdBase.rdkitVersion, column=smiles, records=checked,
-                          unique=len(structures), previews=models),
-        "columns": dict(identity=identity, target=label, sd=sd, count=count, source=source),
-        "threshold_logS": threshold, "records": total,
-        "records_with_key_and_finite_logs": valid, "distinct_keys": len(groups),
+        "chemistry": dict(
+            rdkit=rdBase.rdkitVersion,
+            column=smiles,
+            records=checked,
+            unique=len(structures),
+            previews=models,
+        ),
+        "columns": dict(
+            identity=identity, target=label, sd=sd, count=count, source=source
+        ),
+        "threshold_logS": threshold,
+        "records": total,
+        "records_with_key_and_finite_logs": valid,
+        "distinct_keys": len(groups),
         "blank_cells_by_column": {c: missing[c] for c in names},
         "source_records": dict(sources),
-        "finding_counts": dict(Counter(x["code"] for x in issues)), "findings": issues,
+        "finding_counts": dict(Counter(x["code"] for x in issues)),
+        "findings": issues,
     }
-
-

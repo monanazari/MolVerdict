@@ -27,12 +27,21 @@ class Forensics(unittest.TestCase):
 
     def test_threshold(self):
         r = self.run_csv("SMILES,LogS,SD\nC,1,0.5\nC,1.5,0.6")
-        self.assertEqual(r["finding_counts"], {"repeated_identity": 1, "high_reported_sd": 1})
+        self.assertEqual(
+            r["finding_counts"], {"repeated_identity": 1, "high_reported_sd": 1}
+        )
 
     def test_quality(self):
         r = self.run_csv("SMILES,Y,Occurrences,SD\nC,inf,2,\n,-1,1,1\nCC,,0,-2")
-        for code in ("invalid_logs","missing_logs","missing_identity","invalid_sd",
-                     "invalid_count","sd_count_mismatch","missing_repeat_sd"):
+        for code in (
+            "invalid_logs",
+            "missing_logs",
+            "missing_identity",
+            "invalid_sd",
+            "invalid_count",
+            "sd_count_mismatch",
+            "missing_repeat_sd",
+        ):
             self.assertIn(code, r["finding_counts"])
 
     def test_schema(self):
@@ -53,4 +62,3 @@ class Forensics(unittest.TestCase):
         r = self.run_csv("InChIKey,SMILES,Y\nbad,C,0", key="InChIKey")
         self.assertEqual(r["distinct_keys"], 0)
         self.assertIn("invalid_inchikey_format", r["finding_counts"])
-

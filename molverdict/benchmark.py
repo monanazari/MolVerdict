@@ -1,19 +1,29 @@
 """Fixed-design solubility baseline audit. No tuning on evaluation data."""
+
+import argparse
 import csv
 import hashlib
 import io
-from pathlib import Path
-import argparse
 import json
-from .reliability import paired, stability
-from .dashboard import dashboard
+from pathlib import Path
 
 import numpy as np
 from rdkit import Chem, rdBase
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
-FEATURES = ["MolWt", "MolLogP", "TPSA", "NumHDonors", "NumHAcceptors",
-            "NumRotatableBonds", "RingCount", "HeavyAtomCount"]
+from .dashboard import dashboard
+from .reliability import paired, stability
+
+FEATURES = [
+    "MolWt",
+    "MolLogP",
+    "TPSA",
+    "NumHDonors",
+    "NumHAcceptors",
+    "NumRotatableBonds",
+    "RingCount",
+    "HeavyAtomCount",
+]
 ALPHAS = (1, 100, 1000)
 MODELS = ["Mean"] + [f"Ridge {a}" for a in ALPHAS]
 
@@ -21,7 +31,9 @@ MODELS = ["Mean"] + [f"Ridge {a}" for a in ALPHAS]
 def dataset(raw):
     data, groups, excluded = [], [], []
     with rdBase.BlockLogs():
-        for i, row in enumerate(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))), 1):
+        for i, row in enumerate(
+            csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))), 1
+        ):
             mol = Chem.MolFromSmiles(row["SMILES"])
             try:
                 values = [float(row[k]) for k in FEATURES + ["Solubility"]]
@@ -41,7 +53,7 @@ def split(groups, seed, grouped):
     rng = np.random.default_rng(seed)
     units = groups if grouped else np.arange(len(groups))
     order = rng.permutation(np.unique(units))
-    return np.isin(units, order[:max(1, len(order)//5)])
+    return np.isin(units, order[: max(1, len(order) // 5)])
 
 
 def errors(x, y, test):
@@ -52,28 +64,49 @@ def errors(x, y, test):
     a = z[train]
     predictions = [np.full(test.sum(), mean)]
     for alpha in ALPHAS:
-        coef = np.linalg.solve(a.T @ a + alpha*np.eye(a.shape[1]), a.T @ (y[train]-mean))
+        coef = np.linalg.solve(
+            a.T @ a + alpha * np.eye(a.shape[1]), a.T @ (y[train] - mean)
+        )
         predictions.append(mean + z[test] @ coef)
     return np.abs(np.asarray(predictions) - y[test])
 
 
 def experiments(raw, runs=30):
     x, y, groups, excluded = dataset(raw)
-    result = dict(sha256=hashlib.sha256(raw).hexdigest(), rdkit=rdBase.rdkitVersion,
-                  numpy=np.__version__, features=FEATURES, models=MODELS,
-                  n=len(y), excluded=excluded, scaffolds=len(np.unique(groups)),
-                  largest_group=int(np.bincount(groups).max()), trials=[])
+    result = dict(
+        sha256=hashlib.sha256(raw).hexdigest(),
+        rdkit=rdBase.rdkitVersion,
+        numpy=np.__version__,
+        features=FEATURES,
+        models=MODELS,
+        n=len(y),
+        excluded=excluded,
+        scaffolds=len(np.unique(groups)),
+        largest_group=int(np.bincount(groups).max()),
+        trials=[],
+    )
     for protocol in ("random", "scaffold"):
         for seed in range(runs):
             test = split(groups, seed, protocol == "scaffold")
             e = errors(x, y, test)
             if protocol == "random" and seed == 0:
-                result["paired"] = paired(e[1]-e[3])
-            result["trials"].append(dict(protocol=protocol, seed=seed, n=int(test.sum()),
-                mae=e.mean(axis=1).tolist(), rmse=np.sqrt((e**2).mean(axis=1)).tolist()))
+                result["paired"] = paired(e[1] - e[3])
+            result["trials"].append(
+                dict(
+                    protocol=protocol,
+                    seed=seed,
+                    n=int(test.sum()),
+                    mae=e.mean(axis=1).tolist(),
+                    rmse=np.sqrt((e**2).mean(axis=1)).tolist(),
+                )
+            )
     result["summary"] = {
-        p: {m: stability([t for t in result["trials"] if t["protocol"] == p], m)
-            for m in ("mae", "rmse")} for p in ("random", "scaffold")}
+        p: {
+            m: stability([t for t in result["trials"] if t["protocol"] == p], m)
+            for m in ("mae", "rmse")
+        }
+        for p in ("random", "scaffold")
+    }
     return result
 
 
@@ -85,7 +118,7 @@ if __name__ == "__main__":
     raw = args.csv.read_bytes()
     report = experiments(raw)
     args.out.mkdir(parents=True, exist_ok=True)
-    with (args.out/"benchmark.json").open("x", encoding="utf-8") as file:
+    with (args.out / "benchmark.json").open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
-    with (args.out/"dashboard.html").open("x", encoding="utf-8") as file:
+    with (args.out / "dashboard.html").open("x", encoding="utf-8") as file:
         file.write(dashboard(raw, report))

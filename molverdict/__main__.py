@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 from .audit import audit
-from .report import render
 from .dashboard import dashboard
 from .distribution import distribution
+from .report import render
 
 
 def main():
@@ -19,10 +19,13 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("reports/audit"))
     args = parser.parse_args()
     try:
-        result = audit(args.csv_file, key=args.key, target=args.target,
-                       threshold=args.threshold)
-        outputs = {"audit.json": json.dumps(result, indent=2, allow_nan=False),
-                   "index.html": render(result)}
+        result = audit(
+            args.csv_file, key=args.key, target=args.target, threshold=args.threshold
+        )
+        outputs = {
+            "audit.json": json.dumps(result, indent=2, allow_nan=False),
+            "index.html": render(result),
+        }
         if result["statistics"]["points"]:
             outputs["atlas.html"] = distribution(result)
             outputs["dashboard.html"] = dashboard(args.csv_file.read_bytes())
@@ -34,9 +37,10 @@ def main():
                 file.write(content)
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))
-    print(f"{result['records']} records; {len(result['findings'])} events. See {args.out}")
+    print(
+        f"{result['records']} records; {len(result['findings'])} events. See {args.out}"
+    )
 
 
 if __name__ == "__main__":
     main()
-

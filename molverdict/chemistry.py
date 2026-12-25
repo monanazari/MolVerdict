@@ -1,4 +1,5 @@
 """Strict SMILES inspection and bounded, illustrative conformer generation."""
+
 from rdkit import Chem, rdBase
 from rdkit.Chem import AllChem
 
@@ -41,9 +42,13 @@ def preview(key):
             if AllChem.EmbedMolecule(mol, settings) < 0:
                 return None
             return dict(
-                atoms=[[a.GetSymbol(), *map(float, p)] for a, p in
-                       zip(mol.GetAtoms(), mol.GetConformer().GetPositions())],
-                bonds=[[b.GetBeginAtomIdx(), b.GetEndAtomIdx()] for b in mol.GetBonds()],
+                atoms=[
+                    [a.GetSymbol(), *map(float, p)]
+                    for a, p in zip(mol.GetAtoms(), mol.GetConformer().GetPositions())
+                ],
+                bonds=[
+                    [b.GetBeginAtomIdx(), b.GetEndAtomIdx()] for b in mol.GetBonds()
+                ],
             )
         except (ValueError, RuntimeError):
             return None
