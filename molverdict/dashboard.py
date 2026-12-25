@@ -24,6 +24,9 @@ def dashboard(raw, benchmark=None):
         page = page.replace("</header>", "</header>" + asset("bench.txt"))
         content = json.dumps(benchmark, allow_nan=False).replace("<", r"\u003c")
         extra = f"<script>const benchmarkData={content};\n{asset('bench.js')}</script>"
+        if "validation" in benchmark:
+            page = page.replace("</header>", "</header>" + asset("validation.txt"))
+            extra += f"<script>{asset('validation.js')}</script>"
     label = (
         "AqSolDB"
         if digest == "363a42a4e4ea8e6039758146d34efdd95cde2da81c665316cacc1869e0a805ed"

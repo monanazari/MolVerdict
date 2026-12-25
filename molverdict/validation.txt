@@ -1,0 +1,19 @@
+<section id="validation" style="margin:18px 0">
+<div class="row" style="margin:0 0 16px"><div><small style="letter-spacing:2px;color:#67e2c7">05.1 / STATISTICAL VALIDATION</small>
+<h2 style="font-size:23px;margin:6px 0">Does test size explain the ranking changes?</h2></div>
+<div class="tools"><select id="vm" aria-label="Validation metric"><option value="rmse">RMSE</option><option value="mae">MAE</option></select>
+<select id="vs" aria-label="Inspect seed"></select><button id="vr">Reset camera</button><button id="vd">Validation JSON</button></div></div>
+<div class="grid"><div>
+<div style="color:#6be0cc">● Standard scaffold holdout　<span style="color:#ffb36b">● Includes empty scaffold</span></div>
+<div id="spaceV" style="position:relative;overflow:hidden;touch-action:none;height:330px;cursor:grab;background:radial-gradient(#172e49,#101b2c)"></div>
+<small>Drag to rotate · Click to inspect · X: original test size · Y: winner changes after subsampling · Z: split seed</small>
+<div id="selectionV" style="padding:12px;background:#091425;margin-top:8px"></div></div>
+<div><div id="vRate" style="font-size:32px;color:#6ce4d0;font-weight:600"></div>
+<p id="vCaption"></p><div id="vTable"></div><p id="vRange"></p>
+<small>Each repeat compares 435 pairs of seeds. The middle 95% of repeats describes subsampling variation conditional on these splits. Training sets still vary.</small>
+<div id="vScores"></div></div></div>
+<h2>How much does within-scaffold dependence matter?</h2>
+<p>Fixed scaffold split 0 · Ridge 1 minus Ridge 1000 · paired MAE difference in LogS · 5,000 draws per interval</p>
+<div id="ciPanel"></div><p id="ciNote"></p>
+<details><summary>How to read this experiment</summary><p>Each sphere is one of 30 original holdouts. Its height is the fraction of 100 paired 800-row samples whose winning model differs from that seed’s full-test winner. The comparison table instead measures changes between seeds. Both use the same fixed predictions. Excluding empty-scaffold tests drops whole splits, not individual records. The interval panel stays fixed when the metric changes. Use the JSON export for all model summaries.</p></details>
+</section>

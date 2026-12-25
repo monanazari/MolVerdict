@@ -88,3 +88,25 @@ Open dashboard.html or inspect benchmark.json. The HTML embeds the original CSV.
 - Winner changes compare sets of lowest-error models. Tied winners each count a win. Kendall tau-b and Spearman use midranks and omit undefined correlations.
 - Fixed contrast on random seed 0 only: absolute error of Ridge 1 minus Ridge 1000. Resample paired test rows 5000 times for a percentile interval. Flip paired signs 5000 times under exchangeability for a two-sided test with plus-one correction. Cohen dz divides the mean difference by its sample SD. This conditions on fitted models and assumes independent test cases. Structural dependence can make the interval optimistic. No inference about all splits or model families.
 - Reproduction snapshot: RDKit 2026.09.3, NumPy 2.5.5. See results/aqsoldb-v05.json for all scores and input SHA-256. Benchmark JSON contains aggregate errors only.
+## 0.5.1 • Statistical validation
+
+[Protocol recorded before execution](https://github.com/monanazari/MolVerdict/issues/4) · [Results](../results/aqsoldb-v051.json)
+
+Run `python -m molverdict.validation aq.csv reports/validation` on the pinned snapshot. Use a fresh directory. This protocol assumes 30 scaffold splits with at least 800 test cases each. Open dashboard.html. The validation and benchmark panels use the embedded CSV and disappear when a different file is imported.
+
+### Test size and chemical composition
+
+For each original seed, use NumPy default_rng with seed 5100 plus the split seed. Draw 800 distinct test rows 100 times. Share each draw across models. For each repeat compare the 435 unordered seed pairs. A change means the minimum-error sets differ. Report the mean and empirical 2.5th and 97.5th percentiles over 100 repeats. These describe conditional subsampling variability, not confidence intervals for new datasets. The JSON arrays for scores and agreement use [mean, lower, upper]. The sphere height is a separate within-seed comparison against the full test winner.
+
+| Metric | Full | Matched mean | Central 95% of repeats | Exclude tests containing the empty scaffold |
+|---|---:|---:|---:|---:|
+| MAE | 40.46% | 43.35% | 33.10–50.34% | 38.89% |
+| RMSE | 64.60% | 62.35% | 52.18–68.05% | 62.70% |
+
+The empty Murcko string groups 2,940 rows together. Dropping the two splits that hold out this group leaves 28 seeds. This sensitivity check changes the set of comparisons. Matching test size does not match training size, remove structural differences or prove causality. Subsampling adds noise.
+
+### Dependence within scaffold groups
+
+Scaffold seed 0 contains 2,868 test rows from 389 scaffolds. For each row subtract the Ridge 1000 absolute error from the Ridge 1 absolute error. Resample either rows or whole groups with replacement, drawing as many units as observed. Each interval uses 5,000 draws with seed 510. Divide the summed errors by the resampled row count, retaining the row-weighted estimand. Removing the largest test group changes the population and does not refit either model.
+
+The largest group contributes 1,753 rows. Inverse concentration, the squared total count divided by the sum of squared group counts, equals 2.63. This measures weight imbalance, not independent sample size. Bootstrap percentile coverage may be poor with such dominant groups. Intervals condition on one fitted comparison, excluding uncertainty from training, split choice and dependence across scaffolds.

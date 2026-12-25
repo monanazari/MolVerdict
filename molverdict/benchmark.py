@@ -28,7 +28,7 @@ ALPHAS = (1, 100, 1000)
 MODELS = ["Mean"] + [f"Ridge {a}" for a in ALPHAS]
 
 
-def dataset(raw):
+def dataset(raw, *, return_empty=False):
     data, groups, excluded = [], [], []
     with rdBase.BlockLogs():
         for i, row in enumerate(
@@ -45,8 +45,11 @@ def dataset(raw):
             groups.append(MurckoScaffold.MurckoScaffoldSmiles(mol=mol))
             data.append(values)
     a = np.array(data)
-    _, codes = np.unique(groups, return_inverse=True)
-    return a[:, :-1], a[:, -1], codes.ravel(), excluded
+    names, codes = np.unique(groups, return_inverse=True)
+    result = a[:, :-1], a[:, -1], codes.ravel(), excluded
+    if return_empty:
+        return (*result, names[codes.ravel()] == "")
+    return result
 
 
 def split(groups, seed, grouped):

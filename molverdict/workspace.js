@@ -335,6 +335,7 @@ async function ingest(bytes, title) {
     nameOf = title;
     excluded = parsed.data.length - data.length;
     if ($("bench")) $("bench").hidden = hash !== benchmarkData.sha256;
+    if ($("validation")) $("validation").hidden = hash !== benchmarkData.sha256;
     const ys = data.map((r) => r.LogS).sort((a, b) => a - b);
     limits = [ys[0], ys.at(-1)];
     if (limits[0] === limits[1]) limits[1]++;
@@ -414,7 +415,7 @@ $("exportData").onclick = () => {
       [
         JSON.stringify(
           {
-            version: "0.5.0",
+            version: "0.5.1",
             nameOf,
             hash,
             excluded,
