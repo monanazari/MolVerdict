@@ -46,6 +46,19 @@ Open `reports/stability/dashboard.html` in a WebGL browser. Select a metric and 
 
 The dashboard embeds the input CSV. Review data permissions before sharing generated reports. The PCA view describes the complete dataset. The benchmark separately fits preprocessing on each training partition.
 
+## Prediction intervals
+
+![Seed-zero interval misses and coverage across 30 splits](docs/intervals.png)
+
+At 90% nominal coverage, leverage-scaled intervals averaged **90.02%** coverage on random holdouts but **76.72%** in subgroup G4. Group sizes vary. [Explore the results](results/aqsoldb-v06.json) and [read the assumptions](docs/methods.md).
+
+```sh
+python -m molverdict.uncertainty aq.csv reports/uq
+```
+
+Open `reports/uq/dashboard.html` to compare calibration methods, inspect misses and review selective error.
+
+
 ## Statistical validation
 
 ![Three.js matched-size sensitivity and paired bootstrap intervals](docs/validation.png)

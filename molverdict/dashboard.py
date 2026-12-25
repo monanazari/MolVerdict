@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 
-def dashboard(raw, benchmark=None):
+def dashboard(raw, benchmark=None, uncertainty=None):
     def asset(name):
         return Path(__file__).with_name(name).read_text(encoding="utf-8")
 
@@ -27,6 +27,12 @@ def dashboard(raw, benchmark=None):
         if "validation" in benchmark:
             page = page.replace("</header>", "</header>" + asset("validation.txt"))
             extra += f"<script>{asset('validation.js')}</script>"
+    if uncertainty:
+        if uncertainty["sha256"] != digest:
+            raise ValueError("Uncertainty input mismatch")
+        page = page.replace("</header>", "</header>" + asset("uncertainty.txt"))
+        content = json.dumps(uncertainty, allow_nan=False).replace("<", r"\u003c")
+        extra += f"<script>const uqData={content};\n{asset('uncertainty.js')}</script>"
     label = (
         "AqSolDB"
         if digest == "363a42a4e4ea8e6039758146d34efdd95cde2da81c665316cacc1869e0a805ed"

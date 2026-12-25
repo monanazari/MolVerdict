@@ -110,3 +110,16 @@ The empty Murcko string groups 2,940 rows together. Dropping the two splits that
 Scaffold seed 0 contains 2,868 test rows from 389 scaffolds. For each row subtract the Ridge 1000 absolute error from the Ridge 1 absolute error. Resample either rows or whole groups with replacement, drawing as many units as observed. Each interval uses 5,000 draws with seed 510. Divide the summed errors by the resampled row count, retaining the row-weighted estimand. Removing the largest test group changes the population and does not refit either model.
 
 The largest group contributes 1,753 rows. Inverse concentration, the squared total count divided by the sum of squared group counts, equals 2.63. This measures weight imbalance, not independent sample size. Bootstrap percentile coverage may be poor with such dominant groups. Intervals condition on one fitted comparison, excluding uncertainty from training, split choice and dependence across scaffolds.
+## 0.6.0 · Prediction interval audit
+
+[Protocol](https://github.com/monanazari/MolVerdict/issues/6) · [Aggregate results](../results/aqsoldb-v06.json)
+
+Use the pinned AqSolDB CSV and a new directory. Run `python -m molverdict.uncertainty aq.csv reports/uq`. This also rebuilds the v0.5.1 validation panel and inherits its sample size requirements. The HTML embeds the CSV. Local uncertainty.json includes seed-zero points [CSV record, group, measured LogS, predicted LogS, scale]. The repository copy omits these points.
+
+For seeds 0–29, permute rows or unique Murcko scaffolds. The first fifth goes to test, the next fifth to calibration (rounded down), and the rest to fit. Scaffold row counts vary. Fit a new Ridge 1 on training-standardized features. These fits have less training data than the v0.5 benchmark.
+
+For a standardized row z and training design X, define ridge leverage h = zᵀ(XᵀX + I)⁻¹z. The fixed scale is either one or sqrt(1 + h / mean training leverage), with a 1e-12 denominator floor. This is a geometric heuristic, not a posterior variance. The radius is scale times the k-th smallest absolute calibration error divided by its own scale, where k = ceil((n_cal + 1) × nominal coverage). Reject insufficient calibration counts. Boundaries count as covered.
+
+Score = width + 2 × distance outside interval / (1 − nominal coverage). Lower is better at a fixed target. Results average split metrics equally. Subgroups average only over splits containing them. Min–max ranges are descriptive. No independence is assumed between overlapping runs. Selective MAE retains low-scale rows first with all cutoff ties. This changes the evaluation population.
+
+Split conformal has marginal coverage under exchangeability of calibration and test scores conditional on the fitted procedure. It offers no automatic subgroup, per-molecule or scaffold-shift guarantee. G4 is small and defined partly through measurement variability. Its observed coverage gap does not establish a cause. The viewer shows seed zero and summary tables show split means. The viewer uses equal asinh scaling for error and radius. Other imported files hide precomputed panels.

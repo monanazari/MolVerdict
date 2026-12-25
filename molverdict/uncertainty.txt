@@ -1,0 +1,16 @@
+<section id="uq" style="margin-top:16px">
+<div class="row" style="margin-top:0"><div><small style="letter-spacing:2px;color:#75e0cc">06 / PREDICTION INTERVALS</small><h2 style="font-size:23px;margin-top:6px">When does the interval miss?</h2></div>
+<div class="tools"><select id="uSplit" aria-label="Interval split"><option value="random">Random</option><option value="scaffold">Scaffold</option></select>
+<select id="uKind" aria-label="Interval method"><option value="scaled">Leverage scaled</option><option value="constant">Constant width</option></select>
+<select id="uLevel" aria-label="Target coverage"><option>80</option><option selected>90</option><option>95</option></select>
+<button id="uSave">Interval JSON</button></div></div>
+<div class="grid"><div>
+<div class="tools"><span style="color:#67e4cc">● Covered</span><span style="color:#ff9875">● Missed</span><select id="uGroup" aria-label="Seed zero group"></select><label><input id="uMiss" type="checkbox"> Misses only</label><button id="uReset">Reset</button></div>
+<div id="uStage" style="height:355px;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(#1b3350,#101b2c)"></div>
+<small id="uCount"></small><p>Seed 0 · X predicted LogS / Y absolute error / Z interval radius. The surface marks error = radius. Vertical and depth scales use asinh. Drag, zoom or select a point.</p>
+<div id="uPick" style="background:#081625;padding:12px;border-radius:8px"></div></div>
+<div><small>MEAN COVERAGE / 30 SPLITS</small><div style="font-size:34px;color:#69e3cb" id="uRate"></div>
+<p id="uStats"></p><div id="uBands"></div>
+<p>Average coverage by source group. Counts refer to seed 0 only. Plot filters leave these results unchanged.</p><div id="uGroups"></div></div></div>
+<details><summary>Selective risk and interpretation</summary><div id="uRisk"></div>
+<p>Keep the lowest leverage scales first, including ties. This diagnostic is independent of the interval selector. It measures MAE on the retained subset. Lower scores reward narrower intervals and penalize misses. Coverage is marginal under exchangeability. Scaffold shifts and individual subgroups have no such guarantee.</p></details></section>
