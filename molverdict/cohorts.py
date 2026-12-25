@@ -85,7 +85,12 @@ def collect(raw):
         except ValueError:
             rejected += 1
             continue
-        groups[identity(mol)].append(vector + [target])
+        try:
+            key = identity(mol)
+        except ValueError:
+            rejected += 1
+            continue
+        groups[key].append(vector + [target])
     return groups, dict(rows=total, rejected=rejected, unique=len(groups),
                         collapsed=total - rejected - len(groups))
 

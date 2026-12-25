@@ -47,3 +47,12 @@ class ExternalTests(unittest.TestCase):
             key = method + "_90_width"
             self.assertEqual(a["held"]["metrics"][key], b["held"]["metrics"][key])
         self.assertGreater(b["held"]["mae"].min(), 900)
+
+    def test_unresolved_parent_is_quarantined(self):
+        from unittest.mock import patch
+        from molverdict.cohorts import collect
+
+        with patch("molverdict.cohorts.identity", side_effect=ValueError):
+            data, counts = collect(b"SMILES,KSOL\nCCC,10\n")
+        self.assertFalse(data)
+        self.assertEqual(counts["rejected"], 1)
