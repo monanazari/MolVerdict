@@ -3,6 +3,9 @@ import csv
 import hashlib
 import io
 from pathlib import Path
+import argparse
+import json
+from .reliability import paired, stability
 
 import numpy as np
 from rdkit import Chem, rdBase
@@ -63,6 +66,23 @@ def experiments(raw, runs=30):
         for seed in range(runs):
             test = split(groups, seed, protocol == "scaffold")
             e = errors(x, y, test)
+            if protocol == "random" and seed == 0:
+                result["paired"] = paired(e[1]-e[3])
             result["trials"].append(dict(protocol=protocol, seed=seed, n=int(test.sum()),
                 mae=e.mean(axis=1).tolist(), rmse=np.sqrt((e**2).mean(axis=1)).tolist()))
+    result["summary"] = {
+        p: {m: stability([t for t in result["trials"] if t["protocol"] == p], m)
+            for m in ("mae", "rmse")} for p in ("random", "scaffold")}
     return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    raw = args.csv.read_bytes()
+    report = experiments(raw)
+    args.out.mkdir(parents=True, exist_ok=True)
+    with (args.out/"benchmark.json").open("x", encoding="utf-8") as file:
+        json.dump(report, file, indent=2, allow_nan=False)
