@@ -72,13 +72,16 @@ def summarize(hits, widths, labels):
     return result
 
 
-def sensitivity(hits, labels, g):
+def sensitivity(hits, labels, g, empty):
     mask = labels == "G4"
     rates = hits.mean(0)
     scores = rates[mask]
     groups = g[mask]
     ids, n = np.unique(groups, return_counts=True)
     keep = groups != ids[n.argmax()]
+    omitted = [
+        float(scores[groups != key].mean()) for key in ids if key != ids[n.argmax()]
+    ]
     rng = np.random.default_rng(610)
     other = rates[~mask]
     matched = [
@@ -87,6 +90,9 @@ def sensitivity(hits, labels, g):
     return dict(
         scaffolds=len(ids),
         largest=int(n.max()),
+        largest_is_empty=bool(empty[mask][~keep].all()),
+        largest_coverage=float(scores[~keep].mean()),
+        other_omissions=[min(omitted), max(omitted)],
         without_largest=float(scores[keep].mean()),
         cluster_range=bootstrap(scores, groups, 5000, 610),
         other=float(other.mean()),
@@ -97,7 +103,7 @@ def sensitivity(hits, labels, g):
 
 
 def study(raw):
-    x, y, g, excluded = dataset(raw)
+    x, y, g, excluded, empty = dataset(raw, return_empty=True)
     skip = set(excluded)
     labels = np.array(
         [
@@ -134,7 +140,7 @@ def study(raw):
                     widths[i, test] = w
         out["protocols"][name] = dict(
             summary={key: summarize(*pair, labels) for key, pair in matrices.items()},
-            sensitivity=sensitivity(matrices["scaled90"][0], labels, g),
+            sensitivity=sensitivity(matrices["scaled90"][0], labels, g, empty),
         )
     return out
 
