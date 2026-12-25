@@ -10,6 +10,10 @@
 
 [Methods and data contract](docs/methods.md) · [Trial results](results/aqsoldb-v05.json) · [Release history](CHANGELOG.md)
 
+## Distribution shift diagnosis
+
+On Biogen, selection amplified overprediction. [Explore the residual decomposition, sensitivity checks and offline Three.js view](docs/shift.md).
+
 ## External validation
 
 Selecting the least novel quarter reduced error on ASAP and increased it on Biogen across all 30 partitions. [Explore the two-assay validation study](docs/external.md).

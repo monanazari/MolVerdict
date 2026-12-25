@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MolVerdict | Distribution shift</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091322;color:#edf5ff;font:15px system-ui}main{max-width:1280px;margin:auto;padding:3vw}header,nav,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b,em{color:#59e2c7;font-style:normal}small{color:#a7bad4;letter-spacing:1px}h1{font-size:clamp(26px,4vw,48px);letter-spacing:-.04em;margin:22px 0 6px}p{color:#aec1db;line-height:1.55}button{background:#1c3048;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}button.active{background:#61e5ca;color:#061a24}section{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin:20px 0}article{border:1px solid #293d59;background:#0e1c30;border-radius:16px;padding:20px;min-width:0}#space{height:430px;position:relative;touch-action:none;cursor:grab}canvas{display:block}#space span{pointer-events:none;position:absolute;transform:translate(-50%,-50%);font-size:12px;background:#0e1c30ca}strong{font-size:34px;display:block;margin:10px 0}td,th{text-align:right;padding:8px 4px;border-bottom:1px solid #263955}td:first-child,th:first-child{text-align:left}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums}h2{font-size:18px;margin:12px 0}i{display:inline-block;height:7px;background:#59e2c7;border-radius:3px}footer{color:#9fb4cf} @media(max-width:850px){section{grid-template-columns:1fr}#space{height:340px}article{padding:12px}}
+</style><main><header><b>MOLVERDICT &nbsp; / &nbsp; 0.9</b><small>EXTERNAL VALIDATION &nbsp; • &nbsp; 30 SPLITS</small></header>
+<h1>When familiar samples mislead</h1><p>Compare the least novel quarter with the full cohort. Positive gaps mean selection increased error.</p>
+<nav id="tabs"></nav><section><article><div class="legend"><b>● Least novel 25%</b><span style="color:#ffa071">● Remaining samples</span><button id="solo">Isolate 25%</button><button id="reset">Reset</button></div>
+<div id="space"></div><small id="hint"></small><p>Drag to rotate · Scroll to zoom · Seed 0 only<br>Axes run from low to high within each cohort. Novelty uses the log of the leverage scale. Error = predicted − observed.</p></article>
+<article id="stats"></article></section><article id="drift"></article><p>Retrospective diagnosis only. Offset correction uses labels from the opposite half of each cohort. The original model remains frozen.</p></main>
+<script>__ENGINE__</script><script>
+const data=__REPORT__,cloud=__POINTS__, $=id=>document.getElementById(id),box=$('space'),f=x=>x.toFixed(3),sign=x=>(x>0?'+':'')+f(x);
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100),gl=new THREE.WebGLRenderer({antialias:true,alpha:true});
+gl.setPixelRatio(Math.min(2,devicePixelRatio));box.append(gl.domElement);
+cam.position.z=10;
+const grid=new THREE.GridHelper(2,8,0x537899,0x28415c);grid.position.y=-1;scene.add(grid);
+const origin=new THREE.Vector3(-1,-1,-1);
+const axes=['Novelty','Error','Observed log S'].map((name,i)=>{
+let v=origin.clone();v.setComponent(i,1);
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([origin,v]),new THREE.LineBasicMaterial({color:0x86a8cc})));
+let el=document.createElement('span');box.append(el);return {v,el,name}});
+let dots=[],active='Biogen',only=false,drag;
+function draw(){
+let a=box.clientWidth/box.clientHeight,h=Math.max(2,2.1/a);cam.left=-h*a;cam.right=h*a;cam.top=h;cam.bottom=-h;cam.updateProjectionMatrix();gl.setSize(box.clientWidth,box.clientHeight);gl.render(scene,cam);
+axes.forEach(({v,el})=>{let p=v.clone().project(cam);el.style.left=(50+50*p.x)+'%';el.style.top=(50-50*p.y)+'%'})}
+function reset(){scene.rotation.set(.33,-.55,0);cam.zoom=1;draw()}
+function show(k){
+active=k;let r=data[k],rows=cloud[k].map(([s,y,p,l])=>[Math.log(s),p-y,y,l]);
+$('tabs').innerHTML=Object.keys(data).map(n=>'<button class="'+(k===n?'active':'')+'">'+n+'</button>').join('');
+$('hint').textContent=rows.length.toLocaleString('en-US')+' SAMPLES   /   SEED 0';
+let bounds=axes.map(({el,name},j)=>{let v=rows.map(t=>t[j]),a=Math.min(...v),b=Math.max(...v);el.textContent=name+' ↑ '+b.toFixed(2);return [a,b-a||1]});
+dots.forEach(d=>{scene.remove(d);d.geometry.dispose();d.material.dispose()});
+dots=[0,1].map(i=>{let pts=rows.filter(t=>t[3]===i).map(t=>new THREE.Vector3(...bounds.map(([a,b],j)=>2*(t[j]-a)/b-1)));
+let d=new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:i?0x59ffda:0xff9868,size:i?5:3,transparent:true,opacity:i?.9:.55,depthWrite:false}));scene.add(d);return d});dots[0].visible=!only;
+$('stats').innerHTML='<small>SELECTION GAP · LOG S</small><strong style="color:'+(r.gap>0?'#ffa071':'#59e2c7')+'">'+sign(r.gap)+'</strong>'+r.positive_runs+' of 30 splits increased error<table><tr><th>Split mean</th><th>All</th><th>25%</th></tr>'+Object.entries({mae:'MAE',over:'Overprediction cost',under:'Underprediction cost',prediction:'Predicted',observed:'Observed'}).map(([m,label])=>'<tr><td>'+label+'</td><td>'+f(r.all[m])+'</td><td>'+f(r.quarter[m])+'</td></tr>').join('')+'</table><h2>Sensitivity checks</h2><p>Central 80% of outcomes &nbsp; '+sign(r.central80_gap)+'<br>Cross-fitted offset &nbsp; '+sign(r.crossfit_offset_gap)+'</p><small>GAP RANGE '+sign(r.gap_range[0])+' TO '+sign(r.gap_range[1])+'</small>';
+$('drift').innerHTML=r.drift?'<h2>Descriptor shift vs AqSolDB &nbsp; · &nbsp; Domain AUC '+f(r.auc)+'</h2><table><tr><th>Feature</th><th>W₁ / SD</th><th>PSI</th><th>Δ prediction</th></tr>'+Object.entries(r.drift).sort((a,b)=>b[1].standardized-a[1].standardized).map(([n,v])=>'<tr><td>'+n+'</td><td><i style="width:'+Math.min(50,v.standardized*30)+'%"></i> '+f(v.standardized)+'</td><td>'+f(v.psi)+'</td><td>'+sign(r.prediction_terms[n])+'</td></tr>').join('')+'</table><p>Δ prediction is each linear term’s contribution to the change in mean prediction. Correlated features can cancel.</p>':'AqSolDB is the reference population for both external drift comparisons.';draw()}
+$('tabs').onclick=e=>{if(e.target.tagName==='BUTTON')show(e.target.textContent)};
+$('solo').onclick=()=>{only=!only;dots[0].visible=!only;$('solo').textContent=only?'Show all':'Isolate 25%';draw()};
+$('reset').onclick=reset;box.onpointerdown=e=>{drag=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)};
+box.onpointermove=e=>{if(drag){scene.rotation.y+=(e.clientX-drag[0])*.009;scene.rotation.x+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()}};
+box.onpointerup=box.onpointercancel=()=>drag=null;box.onwheel=e=>{e.preventDefault();cam.zoom=Math.max(.6,Math.min(3,cam.zoom*Math.exp(-e.deltaY*.001)));draw()};
+window.onresize=draw;reset();show(active);
+</script></html>
