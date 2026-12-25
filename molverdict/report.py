@@ -1,4 +1,27 @@
 from html import escape
+import json
+from pathlib import Path
+
+
+def viewer(models):
+    if not models:
+        return "<p>No eligible 3D preview.</p>"
+    def asset(name):
+        return Path(__file__).with_name(name).read_text(encoding="utf-8")
+    data = json.dumps(models).replace("<", r"\u003c")
+    return f"""<style>
+    #stage{{height:390px;touch-action:none;cursor:grab}}
+    #panel{{background:#0b1c2b;color:white;padding:18px;border-radius:12px}}
+    select,button{{max-width:70%;padding:9px;background:#d0f7ec;border:0;border-radius:5px}}
+    #info{{color:#84dec8;float:right}}td{{word-break:break-word}}
+    </style><section id="panel"><select id="choice" aria-label="Molecule"></select>
+    <button id="reset">Reset</button><span id="info">WebGL required</span>
+    <div id="stage"></div>Drag to rotate · Scroll to zoom · C blue-grey / O red / H white
+    </section><p>RDKit ETKDGv3 · One simulated geometry per preview. Rods show connectivity only.
+    No experimental coordinates or bond orders shown.</p>
+    <script>/*{asset('THREE-LICENSE.txt')}*/
+    {asset('three.min.js')}</script><script>const models={data};
+    {asset('view.js')}</script>"""
 
 
 def render(result):
@@ -10,6 +33,9 @@ def render(result):
         return f"<table><tr>{head}</tr>{body}</table>"
 
     r = result
+    chem = r["chemistry"]
+    structures = [(x["record"], x["original"], x["canonical"] or "—", x["status"])
+                  for x in chem["records"]]
     rows = [(x["code"], ", ".join(map(str, x["records"])), x["detail"])
             for x in r["findings"]]
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -25,6 +51,10 @@ small{{overflow-wrap:anywhere}}h2{{margin-top:32px;color:#10695e}}
 </style><header><b>MOLVERDICT / {r['version']}</b><h1>Data forensics</h1>
 {r['records']} records · {r['distinct_keys']} distinct keys ·
 {r['records_with_key_and_finite_logs']} rows with key and finite LogS</header>
+<h2>Chemical identity · RDKit {chem['rdkit']}</h2>
+{viewer(chem['previews'])}
+<p>{chem['unique']} distinct canonical structures · {len(chem['previews'])} previews</p>
+{table(["Record","Input","Canonical SMILES","Status"], structures) if structures else "No SMILES column. Structure checks unavailable."}
 <p>Review flags only. No records changed. Range and reported SD are distinct
 statistics, each flagged above {r['threshold_logS']} LogS. Record 1 follows the header.</p>
 <h2>Checks</h2>{table(["Finding", "Events"], r["finding_counts"].items()) if rows else 'No flags from available checks.'}

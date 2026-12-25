@@ -46,10 +46,11 @@ class Forensics(unittest.TestCase):
 
     def test_escape_and_width(self):
         r = self.run_csv("SMILES,Y,Source\nC,1,<script>\nCC")
-        self.assertNotIn("<script>", render(r))
+        self.assertIn("<td>&lt;script&gt;</td>", render(r))
         self.assertEqual(r["finding_counts"], {"wrong_field_count": 1})
 
     def test_identity(self):
-        r = self.run_csv("InChIKey,SMILES,Y\nbad,C,0")
+        r = self.run_csv("InChIKey,SMILES,Y\nbad,C,0", key="InChIKey")
         self.assertEqual(r["distinct_keys"], 0)
         self.assertIn("invalid_inchikey_format", r["finding_counts"])
+

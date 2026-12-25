@@ -6,6 +6,8 @@ import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from rdkit import rdBase
+from .chemistry import inspect_smiles, preview
 
 
 def normalize(name):
@@ -34,7 +36,10 @@ def audit(path, *, key=None, target=None, threshold=0.5):
     def find(*aliases):
         return next((columns[a] for a in aliases if a in columns), None)
 
-    identity = key or find("inchikey", "inchi", "smiles")
+    smiles = find("smiles", "canonicalsmiles", "isomericsmiles")
+    identity = key or smiles or find("inchikey", "inchi")
+    structures, models = {}, []
+    checked = []
     candidates = [columns[c] for c in ("logs", "solubility", "y") if c in columns]
     if not target and len(candidates) != 1:
         raise ValueError("Specify one LogS column with --target")
@@ -67,8 +72,25 @@ def audit(path, *, key=None, target=None, threshold=0.5):
         else:
             seen[signature] = i
         k, value = row[identity], number(row[label])
+        if smiles:
+            original = row[smiles]
+            canonical, warning = inspect_smiles(original)
+            checked.append(dict(record=i, original=original, canonical=canonical, status=warning or "ok"))
+            if warning:
+                flag(warning, [i])
+            if identity == smiles:
+                k = canonical or ""
+            if canonical:
+                if canonical not in structures:
+                    structures[canonical] = {}
+                    if len(models) < 12 and len(structures) <= 24:
+                        model = preview(canonical)
+                        if model:
+                            models.append(dict(key=canonical, record=i, **model))
+                structures[canonical].setdefault(original, i)
         if not k:
-            flag("missing_identity", [i])
+            if not row[identity]:
+                flag("missing_identity", [i])
         elif normalize(identity) == "inchikey" and not re.fullmatch(
                 r"[A-Z]{14}-[A-Z]{10}-[A-Z]", k):
             flag("invalid_inchikey_format", [i])
@@ -100,6 +122,9 @@ def audit(path, *, key=None, target=None, threshold=0.5):
 
     if not total:
         raise ValueError("No data records")
+    for variants in structures.values():
+        if len(variants) > 1:
+            flag("equivalent_smiles", list(variants.values()))
     for entries in groups.values():
         if len(entries) < 2:
             continue
@@ -111,7 +136,9 @@ def audit(path, *, key=None, target=None, threshold=0.5):
             if span > threshold:
                 flag("large_logs_range", [i for i, _ in pairs], f"range={span:.6g}")
     return {
-        "version": "0.1.0", "sha256": hashlib.sha256(raw).hexdigest(),
+        "version": "0.2.0", "sha256": hashlib.sha256(raw).hexdigest(),
+        "chemistry": dict(rdkit=rdBase.rdkitVersion, column=smiles, records=checked,
+                          unique=len(structures), previews=models),
         "columns": dict(identity=identity, target=label, sd=sd, count=count, source=source),
         "threshold_logS": threshold, "records": total,
         "records_with_key_and_finite_logs": valid, "distinct_keys": len(groups),
