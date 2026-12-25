@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .audit import audit
 from .report import render
+from .dashboard import dashboard
 from .distribution import distribution
 
 
@@ -24,6 +25,7 @@ def main():
                    "index.html": render(result)}
         if result["statistics"]["points"]:
             outputs["atlas.html"] = distribution(result)
+            outputs["dashboard.html"] = dashboard(args.csv_file.read_bytes())
         args.out.mkdir(parents=True, exist_ok=True)
         if any((args.out / name).exists() for name in outputs):
             parser.error("Report exists. Choose a new --out directory.")
@@ -37,3 +39,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

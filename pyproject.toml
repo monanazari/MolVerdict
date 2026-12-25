@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "molverdict"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = ["rdkit>=2024.3", "numpy>=1.24"]
 description = "Read-only forensic checks for aqueous solubility CSV files"
 requires-python = ">=3.10"
@@ -18,3 +18,4 @@ packages = ["molverdict"]
 
 [tool.setuptools.package-data]
 molverdict = ["*.js", "*.txt"]
+

@@ -64,3 +64,11 @@ python -m molverdict audit aq.csv --out reports/aq
 Open index.html for numerical summaries and atlas.html for the complete MolWt, LogS, MolLogP triples. Finite target rows include structure warnings and copies. Sample variance uses n−1. Quartiles use linear interpolation. Tukey fences use 1.5 IQR, modified Z uses 0.67448975 times deviation over raw MAD (skipped at zero MAD). Only count >1 and nonnegative finite SD contribute to repeat statistics. Correlations use pairwise complete values. The cloud uses robust nonlinear display scaling by default. Switch to linear to inspect ranges. Synthetic examples are historical fixtures.
 
 Reference run 9982 records, 2236 with repeat SD, 418 above 0.5, 82 Tukey flags and 10 modified Z flags. RDKit 2026.09.3 flagged records 4793 and 5044 during sanitization.
+
+## 0.4 • Offline research workspace
+
+Run the AqSolDB command above in a fresh output directory and open dashboard.html alongside the original audit. The dashboard embeds the full CSV, so only share it when permitted. User imports stay in browser memory. Three.js and Papa Parse 5.5.3 are bundled with licenses. Requires WebGL and Web Crypto. Print to PDF or export JSON (includes the selected record).
+
+One target (Solubility, LogS or Y) and at least three varying supported descriptors are required. The CLI also needs a chemical key and complete MolWt/MolLogP/target triples to offer visualization. Use UTF-8 input with exact AqSolDB header spelling. Limits: 4–100000 complete records, 20 groups. Missing target or descriptor cells exclude the row. Imported data do not trigger RDKit.
+
+Sample-standardized descriptors, Jacobi eigendecomposition, descending variance. Score signs are arbitrary. All group views share one basis. The optional asinh display transformation preserves raw scores. Gaussian violin densities use the larger of 1% of the plotted range and 1.06 × sample SD × n^(-1/5), normalized per group. No significance tests implied. Run node tests/pca.test.cjs for eigenpair checks.

@@ -141,7 +141,7 @@ def audit(path, *, key=None, target=None, threshold=0.5):
             if span > threshold:
                 flag("large_logs_range", [i for i, _ in pairs], f"range={span:.6g}")
     return {
-        "version": "0.3.0", "sha256": hashlib.sha256(raw).hexdigest(),
+        "version": "0.4.0", "sha256": hashlib.sha256(raw).hexdigest(),
         "statistics": summarize(stats_rows, threshold),
         "chemistry": dict(rdkit=rdBase.rdkitVersion, column=smiles, records=checked,
                           unique=len(structures), previews=models),
@@ -152,3 +152,4 @@ def audit(path, *, key=None, target=None, threshold=0.5):
         "source_records": dict(sources),
         "finding_counts": dict(Counter(x["code"] for x in issues)), "findings": issues,
     }
+

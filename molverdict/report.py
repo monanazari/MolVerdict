@@ -39,7 +39,7 @@ def render(result):
     def fmt(x):
         return "—" if x is None else round(x,4)
     stats_table = table(["Series",*keys], [[name,*[fmt(d.get(k)) for k in keys]] for name,d in series.items()])
-    link = '<a href="atlas.html">Explore the interactive 3D distribution →</a>' if stats['points'] else ''
+    link = '<a href="atlas.html">3D distribution →</a> · <a href="dashboard.html">PCA workspace →</a>' if stats['points'] else ''
     chem = r["chemistry"]
     structures = [(x["record"], x["original"], x["canonical"] or "—", x["status"])
                   for x in chem["records"]]
@@ -79,4 +79,5 @@ statistics, each flagged above {r['threshold_logS']} LogS. Record 1 follows the 
 <h2>Sources</h2>{table(["Source","Rows"],r["source_records"].items()) if r["source_records"] else "Unavailable"}
 <h2>Review queue</h2>{table(["Finding","CSV records","Evidence"],rows)}
 <p><small>Input SHA-256 · {r['sha256']}</small></p></html>"""
+
 
